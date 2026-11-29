@@ -433,6 +433,8 @@ Toutes les analyses et attaques présentées visent des cibles locales qui m'app
 
 **Youcef Fettal** — élève en école d'ingénieur à l'ESIEA.
 
+J'ai utilisé un assistant IA pour une partie de la documentation et de la relecture de certaines corrections ; la conception, les choix techniques et les tests sont de mon fait.
+
 ## Droits
 
 © 2026 Youcef Fettal — tous droits réservés. Le code est publié pour consultation, dans le cadre de mon portfolio. Toute copie ou réutilisation, même partielle, demande mon accord écrit.
