@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/../style.css') ?>">
 </head>
 <body>
-<p class="lab"><strong>version corrigée</strong></p>
+<p class="lab">Site de démonstration <strong>volontairement vulnérable</strong></p>
 <header>
   <a class="marque" href="accueil.php">NetStock Lab</a>
   <nav>

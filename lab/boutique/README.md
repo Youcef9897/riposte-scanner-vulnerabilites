@@ -1,31 +1,23 @@
-# NetStock Lab — boutique de démonstration
+# NetStock Lab — boutique de démonstration volontairement vulnérable
 
-> **Laboratoire uniquement.** La version vulnérable contient des failles **exprès**. Le site écoute sur `127.0.0.1:8082`
-> et ne doit jamais être exposé sur un réseau ni déployé sur un vrai serveur. Toutes les données sont fictives.
+> **Laboratoire uniquement.** Ce site contient des failles **exprès**. Il écoute sur `127.0.0.1:8082` et ne doit jamais
+> être exposé sur un réseau ni déployé sur un vrai serveur. Toutes les données sont fictives.
 
 NetStock Lab est une petite boutique de matériel réseau (PHP, MariaDB) que j'ai écrite pour servir de cible à RIPOSTE
-et aux tests manuels. Elle existe en deux versions :
+et aux tests manuels. Cette branche contient la **version vulnérable** ; la version corrigée est sur la branche `main`.
 
-| Version | Où la trouver |
-|---|---|
-| Vulnérable, avec 8 failles volontaires | branche `boutique-vulnerable` |
-| Corrigée | branche `main` (ce dossier) |
+## Les 8 failles volontaires
 
-## Les 8 failles et leur correction
-
-| Faille | Page | Ce qu'elle permet | Correction |
-|---|---|---|---|
-| Injection SQL | `connexion.php` | Se connecter sans mot de passe | Requête préparée avec paramètre lié |
-| Commande d'un autre client visible (IDOR) | `commande.php?id=` | Lire l'adresse et la commande d'un autre client | La requête filtre aussi sur le client connecté |
-| Texte recherché réaffiché tel quel (XSS réfléchi) | `index.php?q=` | Exécuter un script dans la page | Texte échappé avec `htmlspecialchars` |
-| Prix envoyé par le navigateur | `panier.php` | Payer un produit le prix qu'on veut | Prix relu dans la base, valeur du navigateur ignorée |
-| Quantité négative acceptée | `panier.php` | Faire baisser le total du panier | Quantité minimale de 1 |
-| Code promo réutilisable | `panier.php` | Cumuler les remises | Un seul usage par panier |
-| Erreur SQL affichée | `connexion.php` | Révéler la requête et la structure de la base | Message générique |
-| Mots de passe en MD5 sans sel | base `clients` | Retrouver les mots de passe en cas de fuite | Hachage bcrypt (`password_hash`, `password_verify`) |
-
-En plus, la version corrigée ajoute un jeton anti-CSRF dans chaque formulaire, des en-têtes de sécurité et un cookie
-de session `HttpOnly` et `SameSite`.
+| Faille | Page | Ce qu'elle permet |
+|---|---|---|
+| Injection SQL | `connexion.php` | Se connecter sans mot de passe |
+| Commande d'un autre client visible (IDOR) | `commande.php?id=` | Lire l'adresse et la commande d'un autre client |
+| Texte recherché réaffiché tel quel (XSS réfléchi) | `index.php?q=` | Exécuter un script dans la page |
+| Prix envoyé par le navigateur | `panier.php` | Payer un produit le prix qu'on veut |
+| Quantité négative acceptée | `panier.php` | Faire baisser le total du panier |
+| Code promo réutilisable | `panier.php` | Cumuler les remises |
+| Erreur SQL affichée | `connexion.php` | Révéler la requête et la structure de la base |
+| Mots de passe en MD5 sans sel | base `clients` | Retrouver les mots de passe en cas de fuite |
 
 Les fraudes du panier (prix, quantité, code promo) et l'accès aux commandes d'un autre client ne se voient pas avec
 des outils automatiques : elles se trouvent par des tests manuels.
@@ -50,5 +42,5 @@ Désinstallation (root) : `a2dissite netstock-lab && systemctl reload apache2`, 
 
 ## Tests automatiques
 
-`scanner/tests/test_boutique.py` lance la boutique avec le serveur intégré de PHP et une base SQLite jetable. Chaque
-test rejoue une attaque de la version vulnérable et vérifie qu'elle **échoue** sur la version corrigée.
+`scanner/tests/test_boutique.py` lance la boutique avec le serveur intégré de PHP et une base SQLite jetable, et
+vérifie que chaque faille est bien présente.
