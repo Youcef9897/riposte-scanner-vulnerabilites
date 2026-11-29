@@ -29,11 +29,13 @@ L'outil a été construit et éprouvé au fil de **huit études**, menées sur q
 
 ## Démonstrations en vidéo
 
-Trois failles parmi les plus fréquentes, montrées de bout en bout sur la boutique de test NetStock Lab : plusieurs tests sur la version vulnérable, l'analyse de RIPOSTE, la correction dans le code, puis les mêmes tests sur la version corrigée. Dans les vidéos, les réponses à regarder sont encadrées en magenta. Cliquer sur une image pour ouvrir la vidéo.
+Trois failles parmi les plus fréquentes, montrées de bout en bout sur la boutique de test NetStock Lab : plusieurs tests sur la version vulnérable, l'analyse de RIPOSTE, la correction dans le code, puis les mêmes tests sur la version corrigée. Dans les vidéos, les réponses à regarder sont encadrées en magenta. Cliquer sur une image pour télécharger la vidéo.
 
 ### 1. Injection SQL — page de connexion
 
-[![Injection SQL : version vulnérable et version corrigée](docs/images/apercu-injection-sql.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/videos/riposte-1-injection-sql.mp4)
+[![Injection SQL : version vulnérable et version corrigée](docs/images/apercu-injection-sql.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/videos/riposte-1-injection-sql.mp4)
+
+▶ [Télécharger la vidéo](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/videos/riposte-1-injection-sql.mp4) (MP4, 1 min 47, 4 Mo)
 
 - **Le problème** : l'adresse e-mail saisie est collée telle quelle dans la requête envoyée à la base de données.
 - **Les tests** : une simple apostrophe fait afficher l'erreur interne de la base ; avec `alice@netstock.lab' -- -`, la vérification du mot de passe est neutralisée et on entre dans le compte d'Alice.
@@ -42,7 +44,9 @@ Trois failles parmi les plus fréquentes, montrées de bout en bout sur la bouti
 
 ### 2. XSS — barre de recherche
 
-[![XSS : version vulnérable et version corrigée](docs/images/apercu-xss.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/videos/riposte-2-xss.mp4)
+[![XSS : version vulnérable et version corrigée](docs/images/apercu-xss.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/videos/riposte-2-xss.mp4)
+
+▶ [Télécharger la vidéo](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/videos/riposte-2-xss.mp4) (MP4, 1 min 44, 5 Mo)
 
 - **Le problème** : le texte cherché est réaffiché tel quel dans la page, et le cookie de session n'est pas protégé contre les scripts.
 - **Les tests** : `<b>switch</b>` ressort en gras, preuve que le navigateur exécute ce qu'on tape ; dans les outils du navigateur, le cookie de session indique HttpOnly : false.
@@ -51,7 +55,9 @@ Trois failles parmi les plus fréquentes, montrées de bout en bout sur la bouti
 
 ### 3. Accès à la commande d'un autre client
 
-[![Accès à la commande d'un autre client : version vulnérable et version corrigée](docs/images/apercu-acces-commande.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/videos/riposte-3-acces-commande.mp4)
+[![Accès à la commande d'un autre client : version vulnérable et version corrigée](docs/images/apercu-acces-commande.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/videos/riposte-3-acces-commande.mp4)
+
+▶ [Télécharger la vidéo](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/videos/riposte-3-acces-commande.mp4) (MP4, 1 min 48, 4 Mo)
 
 - **Le problème** : le numéro de commande est dans l'adresse de la page, et le site affiche la commande demandée sans vérifier à qui elle appartient (contrôle d'accès, A01 du classement OWASP 2025).
 - **Les tests** : connecté en tant que Bob, il suffit de remplacer `id=1` par `id=3` pour voir la commande d'Alice, avec son nom et son adresse ; les numéros se suivent, on peut donc tous les essayer.
