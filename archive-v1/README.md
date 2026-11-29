@@ -1,7 +1,7 @@
 # Archive — Version 1 (projet d'origine)
 
 Ce dossier conserve la **toute première version** du projet, telle qu'elle existait au départ.
-Elle est gardée pour l'historique. **Le projet actuel, RIPOSTE, se trouve à la racine du dépôt** (voir le README principal).
+Elle a été réalisée en équipe de 5, dans le cadre d'un projet d'école de 2e année, et elle est gardée pour l'historique. **Elle n'est pas faite pour être lancée** (ancienne version, mode débogage activé) : pour essayer l'outil, utiliser la version actuelle. **Le projet actuel, RIPOSTE, se trouve à la racine du dépôt** (voir le README principal).
 
 Ce qu'il y a ici :
 

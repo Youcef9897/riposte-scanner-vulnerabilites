@@ -408,9 +408,9 @@ python3 -m pytest
 
 | Version | Étape |
 |---|---|
-| **V1** | Projet d'école de 2e année : plateforme basée sur une IA, 5 à 7 min par analyse et difficile à vérifier (`archive-v1/`) |
-| **V2** | Réécriture complète avec de vrais outils d'audit (Nmap, Nikto, SSLScan) et vérification directe des constats |
-| **V3** | Projet personnel : contrôles complémentaires, ZAP, HTTPS, comparaison avant / après, laboratoire complet, tests applicatifs, huit études, 102 tests |
+| **V1** | Projet d'école pédagogique de 2e année, réalisé en équipe de 5 : plateforme basée sur une IA, 5 à 7 min par analyse et difficile à vérifier (`archive-v1/`) |
+| **V2** | Seul : réécriture complète avec de vrais outils d'audit (Nmap, Nikto, SSLScan) et vérification directe des constats |
+| **V3** | Seul, projet personnel : contrôles complémentaires, ZAP, HTTPS, comparaison avant / après, laboratoire complet, tests applicatifs, huit études, 102 tests |
 
 ## Feuille de route
 
@@ -432,3 +432,7 @@ Toutes les analyses et attaques présentées visent des cibles locales qui m'app
 ## Auteur
 
 **Youcef Fettal** — élève en école d'ingénieur à l'ESIEA.
+
+## Droits
+
+© 2026 Youcef Fettal — tous droits réservés. Le code est publié pour consultation, dans le cadre de mon portfolio. Toute copie ou réutilisation, même partielle, demande mon accord écrit.
