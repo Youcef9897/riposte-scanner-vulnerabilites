@@ -8,7 +8,7 @@ RIPOSTE est un outil que j'ai développé en Python. Il analyse la sécurité d'
 
 L'outil a été construit et éprouvé au fil de **huit études**, menées sur quatre cibles de mon laboratoire. Projet pédagogique : tout tourne en local, dans une machine virtuelle Ubuntu, et aucune analyse n'a visé un site réel.
 
-[L'outil](#loutil) · [Les études](#les-études) · [Le laboratoire](#le-laboratoire) · [Qualité](#qualité) · [Démarrage rapide](#démarrage-rapide) · [Cadre éthique](#cadre-éthique)
+[Démonstrations en vidéo](#démonstrations-en-vidéo) · [L'outil](#loutil) · [Les études](#les-études) · [Le laboratoire](#le-laboratoire) · [Qualité](#qualité) · [Démarrage rapide](#démarrage-rapide) · [Cadre éthique](#cadre-éthique)
 
 **Rapport de projet complet (PDF, 22 pages)** : [lire sur GitHub](docs/rapport-projet.pdf) ou [télécharger](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/main/docs/rapport-projet.pdf).
 
@@ -24,6 +24,39 @@ L'outil a été construit et éprouvé au fil de **huit études**, menées sur q
 | **8 / 8** | Failles de la boutique corrigées, chacune prouvée par un test (étude 6) |
 | **102 tests** | Tests automatiques au vert |
 | **15 à 40 s** | Par analyse, contre 5 à 7 min pour la première version |
+
+---
+
+## Démonstrations en vidéo
+
+Trois failles parmi les plus fréquentes, montrées de bout en bout sur la boutique de test NetStock Lab : plusieurs tests sur la version vulnérable, l'analyse de RIPOSTE, la correction dans le code, puis les mêmes tests sur la version corrigée. Dans les vidéos, les réponses à regarder sont encadrées en magenta. Cliquer sur une image pour ouvrir la vidéo.
+
+### 1. Injection SQL — page de connexion
+
+[![Injection SQL : version vulnérable et version corrigée](docs/images/apercu-injection-sql.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/videos/riposte-1-injection-sql.mp4)
+
+- **Le problème** : l'adresse e-mail saisie est collée telle quelle dans la requête envoyée à la base de données.
+- **Les tests** : une simple apostrophe fait afficher l'erreur interne de la base ; avec `alice@netstock.lab' -- -`, la vérification du mot de passe est neutralisée et on entre dans le compte d'Alice.
+- **La correction** : une requête préparée (la saisie reste une valeur et ne peut plus modifier la requête) et un message d'erreur générique.
+- **Le résultat** : la même attaque est refusée, les apostrophes ne provoquent plus d'erreur, et l'injection SQL disparaît du rapport (+20 points).
+
+### 2. XSS — barre de recherche
+
+[![XSS : version vulnérable et version corrigée](docs/images/apercu-xss.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/videos/riposte-2-xss.mp4)
+
+- **Le problème** : le texte cherché est réaffiché tel quel dans la page, et le cookie de session n'est pas protégé contre les scripts.
+- **Les tests** : `<b>switch</b>` ressort en gras, preuve que le navigateur exécute ce qu'on tape ; dans les outils du navigateur, le cookie de session indique HttpOnly : false.
+- **La correction** : le texte est échappé à l'affichage (`htmlspecialchars`) et le cookie de session reçoit les attributs HttpOnly et SameSite.
+- **Le résultat** : les balises s'affichent comme du simple texte, le cookie indique HttpOnly : true, et les deux constats disparaissent du rapport (+8 points chacun).
+
+### 3. Accès à la commande d'un autre client
+
+[![Accès à la commande d'un autre client : version vulnérable et version corrigée](docs/images/apercu-acces-commande.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/videos/riposte-3-acces-commande.mp4)
+
+- **Le problème** : le numéro de commande est dans l'adresse de la page, et le site affiche la commande demandée sans vérifier à qui elle appartient (contrôle d'accès, A01 du classement OWASP 2025).
+- **Les tests** : connecté en tant que Bob, il suffit de remplacer `id=1` par `id=3` pour voir la commande d'Alice, avec son nom et son adresse ; les numéros se suivent, on peut donc tous les essayer.
+- **Ce que dit RIPOSTE** : il ne détecte pas cette faille, et son rapport l'indique. Un outil automatique ne sait pas à qui appartient chaque commande : elle a été trouvée par un test manuel.
+- **La correction et le résultat** : la requête vérifie aussi que la commande appartient au client connecté ; la commande d'Alice donne maintenant « Commande introuvable ».
 
 ---
 
@@ -368,6 +401,8 @@ python3 -m pytest
 ├── docs/             Rapport de projet (PDF) et captures
 └── archive-v1/       Première version du projet, conservée pour l'historique
 ```
+
+La branche `videos` contient les trois vidéos de démonstration (fichiers MP4).
 
 ---
 
