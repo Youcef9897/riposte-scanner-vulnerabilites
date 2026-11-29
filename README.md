@@ -275,7 +275,7 @@ Exemple, pour la commande d'un client :
 
 **Preuve.** Les attaques rejouées échouent : la même injection donne « Adresse e-mail ou mot de passe incorrect », le script de la recherche s'affiche comme du texte, et le panier garde le prix de 89,90 €. Les **11 tests de la boutique**, qui démontraient d'abord chaque faille, ont été inversés : ils vérifient maintenant que chaque attaque échoue. Si une faille revenait, un test passerait au rouge.
 
-Les deux versions de la boutique restent dans le dépôt : la version vulnérable sur la branche `v3-s3-boutique`, la version corrigée sur `main`.
+Les deux versions de la boutique restent dans le dépôt : la version vulnérable sur la branche `boutique-vulnerable`, la version corrigée sur `main`.
 
 </details>
 
@@ -397,7 +397,7 @@ python3 -m pytest
 ```
 .
 ├── scanner/          Plateforme RIPOSTE : code, modèles de rapport, 102 tests
-├── lab/boutique/     NetStock Lab, version corrigée (version vulnérable : branche v3-s3-boutique)
+├── lab/boutique/     NetStock Lab, version corrigée (version vulnérable : branche boutique-vulnerable)
 ├── docs/             Rapport de projet (PDF) et captures
 └── archive-v1/       Première version du projet, conservée pour l'historique
 ```

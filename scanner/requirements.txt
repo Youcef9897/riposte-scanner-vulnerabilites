@@ -1,4 +1,5 @@
-flask
-requests
-reportlab
-pytest
+# Versions testées : Flask 3.1, Requests 2.32, ReportLab 4 et 5, pytest 7 à 9
+flask>=3.0,<4
+requests>=2.31,<3
+reportlab>=4.0,<6
+pytest>=7

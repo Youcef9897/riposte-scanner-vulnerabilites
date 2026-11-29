@@ -1,6 +1,6 @@
 """Tests de la boutique NetStock Lab — VERSION CORRIGÉE.
 
-Chaque test rejoue une attaque de la version vulnérable (branche v3-s3-boutique) et vérifie
+Chaque test rejoue une attaque de la version vulnérable (branche boutique-vulnerable) et vérifie
 qu'elle échoue maintenant. La boutique est lancée avec le serveur intégré de PHP sur 127.0.0.1
 et une base SQLite jetable.
 """

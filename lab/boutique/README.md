@@ -8,7 +8,7 @@ et aux tests manuels. Elle existe en deux versions :
 
 | Version | Où la trouver |
 |---|---|
-| Vulnérable, avec 8 failles volontaires | branche `v3-s3-boutique` |
+| Vulnérable, avec 8 failles volontaires | branche `boutique-vulnerable` |
 | Corrigée | branche `main` (ce dossier) |
 
 ## Les 8 failles et leur correction
