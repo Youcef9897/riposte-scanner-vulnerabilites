@@ -6,7 +6,7 @@
 NetStock Lab est une petite boutique de matériel réseau (PHP, MariaDB) que j'ai écrite pour servir de cible à RIPOSTE
 et aux tests manuels. Cette branche contient la **version vulnérable** ; la version corrigée est sur la branche `main`.
 
-## Les 8 failles volontaires
+## Les 11 failles volontaires
 
 | Faille | Page | Ce qu'elle permet |
 |---|---|---|
@@ -18,6 +18,9 @@ et aux tests manuels. Cette branche contient la **version vulnérable** ; la ver
 | Code promo réutilisable | `panier.php` | Cumuler les remises |
 | Erreur SQL affichée | `connexion.php` | Révéler la requête et la structure de la base |
 | Mots de passe en MD5 sans sel | base `clients` | Retrouver les mots de passe en cas de fuite |
+| Liste des clients sans contrôle du rôle | `gestion-clients.php` | Un client voit les noms, e-mails et adresses de tous les clients |
+| Rôle lu dans un cookie modifiable | `gestion.php` | Un client passe le cookie `role` à `admin` et ouvre le tableau de bord |
+| Action d'administration non protégée | `gestion-commandes.php` | Un client change le statut de n'importe quelle commande |
 
 Les fraudes du panier (prix, quantité, code promo) et l'accès aux commandes d'un autre client ne se voient pas avec
 des outils automatiques : elles se trouvent par des tests manuels.
@@ -28,6 +31,11 @@ des outils automatiques : elles se trouvent par des tests manuels.
 |---|---|
 | alice@netstock.lab | mDXDM9kKYTUjCUi |
 | bob@netstock.lab | bob2027 |
+| chloe@netstock.lab | chloe2027 |
+| admin@netstock.lab (gérant) | Gerant-Lab-4821 |
+
+Le gérant voit le lien « Gestion » dans le menu : tableau de bord, toutes les commandes (avec changement de statut)
+et liste des clients. Les clients ne voient pas ce lien, mais les trois pages restent attaquables.
 
 ## Installation dans la VM
 

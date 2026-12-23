@@ -32,6 +32,13 @@ function client_connecte(): ?array
     return $_SESSION['client'] ?? null;
 }
 
+function est_admin(): bool
+{
+    return (client_connecte()['role'] ?? '') === 'admin';
+}
+
+const STATUTS = ['En préparation', 'Expédiée', 'Livrée', 'Annulée'];
+
 function total_panier(): float
 {
     $total = 0.0;

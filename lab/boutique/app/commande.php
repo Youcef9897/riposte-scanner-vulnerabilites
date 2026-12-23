@@ -21,6 +21,7 @@ require __DIR__ . '/inc/haut.php';
     <p><strong>Livraison :</strong> <?= e($commande['adresse']) ?></p>
     <p><strong>Contenu :</strong> <?= e($commande['detail']) ?></p>
     <p><strong>Date :</strong> <?= e($commande['date_commande']) ?></p>
+    <p><strong>Statut :</strong> <?= e($commande['statut']) ?></p>
     <p class="prix">Total payé : <?= euros((float) $commande['total']) ?></p>
   </div>
 <?php endif; ?>

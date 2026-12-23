@@ -6,11 +6,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = $_POST['email'] ?? '';
     $mdp = $_POST['mot_de_passe'] ?? '';
     // Faille volontaire (injection SQL) : la saisie est collée telle quelle dans la requête.
-    $sql = "SELECT id, nom, email FROM clients WHERE email = '$email' AND mot_de_passe = MD5('$mdp')";
+    $sql = "SELECT id, nom, email, role FROM clients WHERE email = '$email' AND mot_de_passe = MD5('$mdp')";
     try {
         $client = $db->query($sql)->fetch();
         if ($client) {
             $_SESSION['client'] = $client;
+            // Faille volontaire : le rôle est aussi copié dans un cookie que le navigateur peut modifier.
+            setcookie('role', $client['role'], ['path' => '/']);
             header('Location: compte.php');
             exit;
         }
@@ -29,5 +31,5 @@ require __DIR__ . '/inc/haut.php';
   <label>Mot de passe <input type="password" name="mot_de_passe" autocomplete="current-password"></label>
   <button>Se connecter</button>
 </form>
-<p class="petit">Comptes de test du lab : alice@netstock.lab et bob@netstock.lab (mots de passe dans le README).</p>
+<p class="petit">Comptes de test du lab : alice@netstock.lab, bob@netstock.lab et chloe@netstock.lab (mots de passe dans le README).</p>
 <?php require __DIR__ . '/inc/bas.php';

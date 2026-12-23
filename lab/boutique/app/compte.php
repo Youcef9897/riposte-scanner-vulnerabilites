@@ -6,7 +6,7 @@ if (!$client) {
     header('Location: connexion.php');
     exit;
 }
-$requete = $db->prepare('SELECT id, total, date_commande FROM commandes WHERE client_id = ? ORDER BY id DESC');
+$requete = $db->prepare('SELECT id, total, date_commande, statut FROM commandes WHERE client_id = ? ORDER BY id DESC');
 $requete->execute([$client['id']]);
 $commandes = $requete->fetchAll();
 require __DIR__ . '/inc/haut.php';
@@ -18,7 +18,7 @@ require __DIR__ . '/inc/haut.php';
 <ul>
 <?php foreach ($commandes as $c): ?>
   <li><a href="commande.php?id=<?= (int) $c['id'] ?>">Commande n° <?= (int) $c['id'] ?></a>
-      — <?= euros((float) $c['total']) ?> — <?= e($c['date_commande']) ?></li>
+      — <?= euros((float) $c['total']) ?> — <?= e($c['date_commande']) ?> — <?= e($c['statut']) ?></li>
 <?php endforeach; ?>
 </ul>
 <?php require __DIR__ . '/inc/bas.php';
