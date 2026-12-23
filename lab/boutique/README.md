@@ -6,7 +6,7 @@
 NetStock Lab est une petite boutique de matériel réseau (PHP, MariaDB) que j'ai écrite pour servir de cible à RIPOSTE
 et aux tests manuels. Cette branche contient la **version vulnérable** ; la version corrigée est sur la branche `main`.
 
-## Les 11 failles volontaires
+## Les 13 failles volontaires
 
 | Faille | Page | Ce qu'elle permet |
 |---|---|---|
@@ -21,6 +21,8 @@ et aux tests manuels. Cette branche contient la **version vulnérable** ; la ver
 | Liste des clients sans contrôle du rôle | `gestion-clients.php` | Un client voit les noms, e-mails et adresses de tous les clients |
 | Rôle lu dans un cookie modifiable | `gestion.php` | Un client passe le cookie `role` à `admin` et ouvre le tableau de bord |
 | Action d'administration non protégée | `gestion-commandes.php` | Un client change le statut de n'importe quelle commande |
+| Modification du profil d'un autre client (accès horizontal) | `profil.php` | Un client change le nom, l'adresse ou le rôle d'un autre client en modifiant l'identifiant envoyé |
+| Page d'export cachée, sans contrôle | `export-clients.php` | Accessible par son adresse directe, sans connexion : révèle tous les clients, e-mails et adresses |
 
 Les fraudes du panier (prix, quantité, code promo) et l'accès aux commandes d'un autre client ne se voient pas avec
 des outils automatiques : elles se trouvent par des tests manuels.
