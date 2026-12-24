@@ -97,3 +97,29 @@ def test_detection_sur_page_non_protegee(tmp_path):
     finally:
         serveur.terminate()
         serveur.wait(timeout=5)
+
+
+def test_compte_client_refuse_est_signale(boutique, faux_outils, tmp_path, monkeypatch):
+    """Mot de passe client faux : le rapport web et le PDF doivent dire que le contrôle est incomplet."""
+    import app as plateforme
+    from vulnscan import config
+    from vulnscan.cible import preparer_cible
+    from vulnscan.rapport_pdf import generer_pdf
+    from vulnscan.scan import Scan
+
+    monkeypatch.setattr(config, "DOSSIER_SCANS", tmp_path / "scans")
+    monkeypatch.setattr(config, "IA_ACTIVE", False)
+    scan = Scan(preparer_cible(boutique.url, liste_blanche=["127.0.0.1"]),
+                comptes={"admin": ADMIN, "client": (CLIENT[0], "FAUX")})
+    scan.executer()
+    assert scan.erreur == ""
+    assert scan.resultat["acces"]["comptes"] == ["gérant"]
+
+    page = plateforme.app.test_client().get(f"/scan/{scan.id}").get_data(as_text=True)
+    assert "Contrôle d&#39;accès incomplet" in page or "Contrôle d'accès incomplet" in page
+    assert "compte client a échoué" in page
+
+    if shutil.which("pdftotext"):
+        generer_pdf(scan.resultat, tmp_path / "rapport.pdf")
+        texte = subprocess.run(["pdftotext", str(tmp_path / "rapport.pdf"), "-"], capture_output=True, text=True).stdout
+        assert "Contrôle d'accès incomplet" in texte

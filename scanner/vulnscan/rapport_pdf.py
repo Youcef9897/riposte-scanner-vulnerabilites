@@ -207,6 +207,9 @@ def generer_pdf(r: dict, chemin: Path):
     c = sc["comptes"]
     h += _section("1. Synthèse", "synthese", S)
     h += [P(r["resume"]), P(origine_resume(r["resume_origine"]), "petit"), Spacer(1, 0.3 * cm)]
+    incomplet = (r.get("acces") or {}).get("erreur") or (r.get("acces") or {}).get("ignore")
+    if incomplet:
+        h += [Paragraph("<b>Contrôle d'accès incomplet.</b> " + escape(incomplet), S["p"]), Spacer(1, 0.3 * cm)]
     comptes = Table([[Paragraph(f"<font size=16>{c[g]}</font><br/>{g}", S["cellb"]) for g in COULEURS]],
                     colWidths=[LARGEUR / 4] * 4)
     comptes.setStyle(TableStyle([("BACKGROUND", (i, 0), (i, 0), COULEURS[g]) for i, g in enumerate(COULEURS)]
@@ -276,6 +279,11 @@ def generer_pdf(r: dict, chemin: Path):
         lm.append([P(f"Tests applicatifs : XSS, injection SQL ({accord(r['applicatif']['points'], 'paramètre')}, "
                      f"{accord(r['applicatif']['requetes'], 'requête')})", "cell"), P("—", "cell"),
                    P(duree(r["durees"].get("Tests applicatifs")), "cell")])
+    acces = r.get("acces") or {}
+    if acces.get("comptes"):
+        lm.append([P(f"Contrôle d'accès : connexion {' et '.join(acces['comptes'])} "
+                     f"({accord(acces['pages_explorees'], 'page explorée', 'pages explorées')})", "cell"), P("—", "cell"),
+                   P(duree(r["durees"].get("Contrôle d'accès")), "cell")])
     for nom in ("Nmap", "Nikto", "SSLScan"):
         lm.append([P(nom, "cell"), P(r["versions"].get(nom, ""), "cell"),
                    P(duree(r["durees"][nom]) if nom in r["durees"] else "non lancé", "cell")])
