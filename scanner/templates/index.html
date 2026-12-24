@@ -7,6 +7,18 @@
     <label for="cible"><strong>Adresse du site</strong></label>
     <input type="text" id="cible" name="cible" value="http://localhost/mon-site/" autocomplete="off">
     <p class="petit doux">Cibles autorisées sur cette plateforme : {{ cibles }}</p>
+    <details class="comptes">
+      <summary>Comptes de test (optionnel) — pour vérifier le contrôle d'accès</summary>
+      <p class="petit doux">Le scanner se connecte avec ces comptes et vérifie si des pages réservées au gérant
+        restent accessibles à un client ou à un visiteur. Requêtes GET seulement, aucune donnée modifiée.
+        Laisse vide pour une analyse sans connexion.</p>
+      <div class="grille-comptes">
+        <label>Gérant — e-mail <input type="text" id="admin_email" autocomplete="off"></label>
+        <label>Gérant — mot de passe <input type="password" id="admin_mdp" autocomplete="off"></label>
+        <label>Client — e-mail <input type="text" id="client_email" autocomplete="off"></label>
+        <label>Client — mot de passe <input type="password" id="client_mdp" autocomplete="off"></label>
+      </div>
+    </details>
     <label><input type="checkbox" id="autorisation"> Je confirme être le propriétaire de cette cible ou disposer d'une autorisation écrite pour l'analyser.</label>
     <p><button type="submit" id="lancer">Lancer l'analyse</button></p>
   </form>
@@ -64,7 +76,11 @@ f.addEventListener("submit", async (e) => {
   bouton.disabled = true;
   const rep = await fetch("/scan", {method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({cible: document.getElementById("cible").value,
-                          autorisation: document.getElementById("autorisation").checked})});
+                          autorisation: document.getElementById("autorisation").checked,
+                          admin_email: document.getElementById("admin_email").value,
+                          admin_mdp: document.getElementById("admin_mdp").value,
+                          client_email: document.getElementById("client_email").value,
+                          client_mdp: document.getElementById("client_mdp").value})});
   const d = await rep.json();
   if (!rep.ok) {
     erreur(d.erreur);

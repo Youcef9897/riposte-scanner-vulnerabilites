@@ -82,7 +82,11 @@ def lancer():
     with VERROU:
         if scan_en_cours():
             return jsonify({"erreur": "Un scan est déjà en cours : attends qu'il se termine."}), 409
-        scan = Scan(cible)
+        comptes = {
+            "admin": (str(donnees.get("admin_email", "")).strip(), str(donnees.get("admin_mdp", ""))),
+            "client": (str(donnees.get("client_email", "")).strip(), str(donnees.get("client_mdp", ""))),
+        }
+        scan = Scan(cible, comptes)
         SCANS[scan.id] = scan
     threading.Thread(target=scan.executer, daemon=True).start()
     return jsonify({"id": scan.id})

@@ -733,11 +733,40 @@ def constats_applicatif(app) -> list:
     return r
 
 
+# ---------------------------------------------------------------- Contrôle d'accès (OWASP A01)
+
+def constats_acces(acces) -> list:
+    """Pages réservées au gérant atteignables par un client ou un visiteur (trouvées par vulnscan.acces)."""
+    if not acces or not acces.get("trouves"):
+        return []
+    mots = {"anonyme": "sans aucune connexion", "client": "par un simple compte client",
+            "cookie": "en forçant le cookie de rôle"}
+    preuves, portees = [], set()
+    for t in acces["trouves"]:
+        portees.add(t["portee"])
+        preuves.append(f"{t['preuve']}")
+    resume = ", ".join(sorted({mots[p] for p in portees}))
+    return [Constat(
+        titre="Contrôle d'accès insuffisant : des pages de gestion sont atteignables sans les droits requis",
+        gravite="Élevée", categorie="Contrôle d'accès",
+        description="Des pages réservées au gérant restent accessibles " + resume + ". "
+                    "Un utilisateur sans les droits peut donc voir ou utiliser des fonctions d'administration "
+                    "(liste des clients, tableau de bord, export de données).",
+        recommandation="Vérifier le rôle de l'utilisateur côté serveur sur chaque page et chaque action réservées, "
+                       "à partir de la session (jamais d'un cookie ni d'un champ de formulaire), et renvoyer une "
+                       "erreur 403 sinon. Une seule fonction de contrôle appelée en tête de page évite les oublis.",
+        preuves=preuves[:8],
+        sources=["Contrôle d'accès"],
+        verification=CONFIRME,
+        reference="OWASP Top 10:2025 A01 (Contrôle d'accès) — CWE-284, CWE-639")]
+
+
 # ---------------------------------------------------------------- Assemblage
 
-def construire(cible, ports, nikto, ssl, obs, ecoutes=None, chemins=None, zap=None, applicatif=None) -> list:
-    tous = (constats_applicatif(applicatif) + constats_reseau(cible, ports, ecoutes) + constats_cve(ports, ecoutes, cible)
-            + constats_chemins(chemins) + constats_web(cible, nikto, obs, ports) + constats_tls(ssl, obs, cible))
+def construire(cible, ports, nikto, ssl, obs, ecoutes=None, chemins=None, zap=None, applicatif=None, acces=None) -> list:
+    tous = (constats_applicatif(applicatif) + constats_acces(acces) + constats_reseau(cible, ports, ecoutes)
+            + constats_cve(ports, ecoutes, cible) + constats_chemins(chemins) + constats_web(cible, nikto, obs, ports)
+            + constats_tls(ssl, obs, cible))
     if zap:
         tous += constats_zap(zap, tous)
     # Un listage vu à la fois par notre contrôle et par Nikto ne fait qu'un seul constat.

@@ -9,8 +9,8 @@ import uuid
 
 from urllib.parse import urlsplit
 
-from . import (analyse, applicatif as mod_applicatif, chemins as mod_chemins, config, constats as mod_constats, ecoute, outils, resume,
-               score as mod_score, verification, zap as mod_zap)
+from . import (acces as mod_acces, analyse, applicatif as mod_applicatif, chemins as mod_chemins, config, constats as mod_constats,
+               ecoute, outils, resume, score as mod_score, verification, zap as mod_zap)
 from .texte import accord, duree as texte_duree
 
 
@@ -33,8 +33,9 @@ def cible_analysee(cible, obs):
 class Scan:
     """Un scan en cours ou terminé. Chaque scan a son propre dossier dans scans/."""
 
-    def __init__(self, cible):
+    def __init__(self, cible, comptes=None):
         horodatage = datetime.datetime.now()
+        self.comptes = comptes or {}
         nom_hote = re.sub(r"[^A-Za-z0-9.-]", "_", cible.hote)
         self.id = f"{horodatage:%Y%m%d-%H%M%S}-{nom_hote}-{uuid.uuid4().hex[:4]}"
         self.cible = cible
@@ -90,6 +91,12 @@ class Scan:
             ta = time.time()
             app = mod_applicatif.tester(self.cible)
             durees["Tests applicatifs"] = round(time.time() - ta, 1)
+        acc = None
+        if config.ACCES_ACTIF and obs.get("accessible") and self.comptes.get("admin") and self.comptes["admin"][0]:
+            self._maj(9, "Contrôle d'accès (connexion avec les comptes de test)…")
+            tacc = time.time()
+            acc = mod_acces.tester(self.cible, self.comptes)
+            durees["Contrôle d'accès"] = round(time.time() - tacc, 1)
         ecoutes = ecoute.ecoutes_locales() if self.cible.est_locale else None
 
         # ZAP passif (facultatif) : lancé en même temps que les autres outils, car il est le plus long.
@@ -127,7 +134,7 @@ class Scan:
         nikto = analyse.lire_nikto(res_outils["Nikto"].sortie)
         ssl = analyse.lire_sslscan(res_outils["SSLScan"].sortie)
         liste = mod_constats.construire(self.cible, ports, nikto, ssl, obs, ecoutes, ch,
-                                        rapport_zap["alertes"] if rapport_zap else None, app)
+                                        rapport_zap["alertes"] if rapport_zap else None, app, acc)
         sc = mod_score.calculer(liste)
 
         self._maj(85, "Rédaction du résumé…")
@@ -149,10 +156,16 @@ class Scan:
             "commandes": {**{n: r.commande for n, r in res_outils.items()},
                           **({"Chemins sensibles": f"{accord(ch['requetes'], 'requête GET', 'requêtes GET')} sous l'adresse analysée"} if ch else {}),
                           **({"Tests applicatifs": f"{accord(app['requetes'], 'requête')}, {accord(app['points'], 'paramètre testé', 'paramètres testés')} "
-                              "avec un marqueur texte et une apostrophe"} if app else {})},
+                              "avec un marqueur texte et une apostrophe"} if app else {}),
+                          **({"Contrôle d'accès": f"connexion ({', '.join(acc['comptes'])}), "
+                              f"{accord(acc['pages_explorees'], 'page explorée', 'pages explorées')} (GET)"}
+                             if acc and not acc.get("erreur") and acc.get("comptes") else {})},
             "chemins": ({"requetes": ch["requetes"], "ignore": ch["ignore"]} if ch else None),
             "applicatif": ({"requetes": app["requetes"], "points": app["points"], "ignore": app["ignore"]}
                            if app else None),
+            "acces": ({"comptes": acc.get("comptes", []), "pages_explorees": acc.get("pages_explorees", 0),
+                       "trouves": len(acc.get("trouves", [])), "erreur": acc.get("erreur", ""),
+                       "ignore": acc.get("ignore", "")} if acc else None),
             "ecoute_locale_lue": ecoutes is not None,
             "outils_interrompus": [n for n, r in res_outils.items() if r.interrompu],
             "erreurs_outils": {n: r.erreur for n, r in res_outils.items() if r.erreur},
@@ -165,7 +178,10 @@ class Scan:
             "sorties": {**{n: (r.sortie or r.erreur) for n, r in res_outils.items()},
                         **({"Chemins sensibles": ch["ignore"] or "\n".join(ch["journal"])} if ch else {}),
                         **({"Tests applicatifs": "\n".join(([app["ignore"]] if app["ignore"] else []) + app["journal"])}
-                           if app else {})},
+                           if app else {}),
+                        **({"Contrôle d'accès": "\n".join(([acc["erreur"]] if acc.get("erreur") else [])
+                            + ([acc["ignore"]] if acc.get("ignore") else []) + acc.get("journal", []))
+                            or "Aucune page réservée atteignable sans les droits."} if acc else {})},
         }
         (self.dossier / "resultat.json").write_text(
             json.dumps(self.resultat, ensure_ascii=False, indent=2), encoding="utf-8")

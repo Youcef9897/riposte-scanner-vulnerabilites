@@ -50,6 +50,21 @@ TESTS_APPLICATIFS = os.environ.get("TESTS_APPLICATIFS", "1") == "1"
 APPLICATIF_MAX_PAGES = int(os.environ.get("APPLICATIF_MAX_PAGES", "12"))
 APPLICATIF_MAX_REQUETES = int(os.environ.get("APPLICATIF_MAX_REQUETES", "80"))
 
+# Contrôle d'accès (OWASP A01) : le scanner se connecte avec les comptes de test fournis dans le formulaire
+# et vérifie si des pages réservées au gérant restent accessibles à un client ou à un visiteur.
+# GET uniquement, aucune action qui modifie des données. ACCES_ACTIF=0 pour s'en passer.
+ACCES_ACTIF = os.environ.get("ACCES_ACTIF", "1") == "1"
+ACCES_MAX_PAGES = int(os.environ.get("ACCES_MAX_PAGES", "25"))
+ACCES_MAX_REQUETES = int(os.environ.get("ACCES_MAX_REQUETES", "120"))
+# Pages de gestion « cachées » (non listées dans les menus) à tester en plus, séparées par des virgules.
+ACCES_CHEMINS = [
+    c.strip().lstrip("/")
+    for c in os.environ.get("ACCES_CHEMINS",
+             "gestion.php,gestion-clients.php,gestion-commandes.php,export-clients.php,"
+             "admin.php,administration.php,export.php").split(",")
+    if c.strip()
+]
+
 # ZAP en mode passif (exploration des pages et lecture des réponses, aucune attaque) : ZAP_ACTIF=1 pour l'activer.
 # Désactivé par défaut : ZAP doit être installé à part et allonge l'analyse d'une à deux minutes.
 ZAP_ACTIF = os.environ.get("ZAP_ACTIF", "0") == "1"
