@@ -34,7 +34,19 @@
                     font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
   button:disabled { opacity: .5; cursor: default; }
   .bouton.second { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
-  input[type=text] { width: 100%; padding: 10px 12px; border: 1px solid var(--bord); border-radius: 8px; font-size: 15px; }
+  input[type=text], input[type=password], input[type=search], input[type=email] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--bord); border-radius: 8px; font-size: 15px; background: #fff; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  form > label[for] { display: block; font-weight: 600; margin: 0 0 6px; }
+  label.confirme { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0; color: var(--doux); font-size: 14px; }
+  label.confirme input { margin-top: 2px; }
+  details.comptes { margin: 16px 0 4px; background: #fbfcfe; }
+  details.comptes > summary { font-weight: 600; color: var(--accent); }
+  details.comptes .contenu { padding: 4px 16px 16px; }
+  .grille-comptes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-top: 12px; }
+  .grille-comptes label { display: block; font-weight: 600; font-size: 13px; color: var(--doux); margin: 0; }
+  .grille-comptes input { margin-top: 5px; }
+  @media (max-width: 560px) { .grille-comptes { grid-template-columns: 1fr; } }
   pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto;
         font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
   details { border: 1px solid var(--bord); border-radius: 8px; margin-bottom: 10px; background: #fff; }
