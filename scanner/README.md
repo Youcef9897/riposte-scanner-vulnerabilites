@@ -1,6 +1,6 @@
 # RIPOSTE — guide technique de la plateforme
 
-Ce dossier contient la plateforme RIPOSTE : une application web qui analyse un site **autorisé** avec Nmap, Nikto, SSLScan et, en option, OWASP ZAP, **vérifie** chaque constat par des requêtes directes, teste les injections les plus courantes, puis produit un rapport en français (page web et PDF) avec un score sur 100.
+Ce dossier contient la plateforme RIPOSTE : une application web qui analyse un site **autorisé** avec Nmap, Nikto, SSLScan et, en option, OWASP ZAP, **vérifie** chaque constat par des requêtes directes, teste les injections les plus courantes, contrôle l'**accès aux pages réservées** quand on lui donne des comptes de test, puis produit un rapport en français (page web et PDF) avec un score sur 100.
 
 La présentation du projet et les études se trouvent dans le [README principal](../README.md).
 
@@ -37,6 +37,7 @@ Puis ouvrir **http://127.0.0.1:5000**. Les rapports sont enregistrés dans `scan
 | Chemins sensibles (`chemins.py`) | Dossiers listés (« Index of »), code source et copies de sauvegarde téléchargeables, fichiers de secrets (`.env`, `.git`, `.sql`), zones d'administration. Requêtes GET uniquement, sous l'adresse analysée, 80 au maximum. |
 | Écoute locale (`ecoute.py`) | Quand la cible est la machine elle-même, l'adresse d'écoute réelle de chaque service est lue avec `ss`. Un service limité à 127.0.0.1 est signalé pour information et ne retire aucun point. |
 | Tests applicatifs (`applicatif.py`) | XSS réfléchie et injection SQL révélée par une erreur (détails ci-dessous). |
+| Contrôle d'accès (`acces.py`) | Avec des comptes de test (un gérant, un client), vérifie si des pages réservées au gérant restent accessibles à un client ou à un visiteur (détails ci-dessous). |
 | OWASP ZAP, en option (`zap.py`) | Exploration des pages et analyse passive des réponses (détails ci-dessous). |
 
 ### Tests applicatifs
@@ -48,7 +49,19 @@ Puis ouvrir **http://127.0.0.1:5000**. Les rapports sont enregistrés dans `scan
 
 Règles de prudence : 12 pages et 80 requêtes au maximum, même hôte, sous l'adresse analysée ; seuls les formulaires de recherche et de connexion sont envoyés, jamais le panier ou une commande ; les liens de déconnexion ou de suppression ne sont pas suivis ; le jeton anti-CSRF d'un formulaire de connexion est relu avant chaque envoi.
 
-Limites : une injection « aveugle » (sans message d'erreur), une XSS stockée ou un défaut de contrôle d'accès ne sont pas détectés.
+Limites : une injection « aveugle » (sans message d'erreur) ou une XSS stockée ne sont pas détectées.
+
+### Contrôle d'accès (OWASP A01)
+
+Donné deux comptes de test dans le formulaire (un gérant, un client), le scanner vérifie si les pages réservées au gérant sont correctement protégées. C'est la faille n° 1 du classement OWASP, et un scanner automatique seul la détecte mal : il faut se connecter et comparer ce que voit chaque rôle.
+
+Déroulement :
+1. il se connecte avec chaque compte (en relisant le jeton anti-CSRF du formulaire de connexion) ;
+2. connecté en gérant, il liste les pages de gestion, et teste aussi quelques adresses de gestion « cachées » courantes ;
+3. pour chaque page réservée, il la redemande **en client**, **sans connexion**, et **avec un cookie de rôle forcé à `admin`** ;
+4. si une de ces tentatives réussit, il émet un constat « Élevée » avec la page et le mode d'accès en preuve.
+
+Règles de prudence : **requêtes GET uniquement**. Le scanner ne déclenche **aucune action qui modifie des données** (changement de statut, modification de profil, suppression). Les failles de contrôle d'accès portant sur une **écriture** ne sont donc pas testées automatiquement : elles se vérifient à la main. Laisser les comptes vides désactive ce contrôle.
 
 ### Sites en HTTPS
 
@@ -101,6 +114,8 @@ Ils se changent au lancement, sans modifier le code. Exemple : `IA_ACTIVE=0 pyth
 | `CHEMINS_MAX_REQUETES` | Nombre maximal de requêtes du contrôle des chemins | `80` |
 | `TESTS_APPLICATIFS` | `0` pour désactiver les tests de XSS et d'injection SQL | `1` |
 | `APPLICATIF_MAX_PAGES` / `APPLICATIF_MAX_REQUETES` | Pages explorées et requêtes maximales des tests applicatifs | `12` / `80` |
+| `ACCES_ACTIF` | `0` pour désactiver le contrôle d'accès (sinon il s'active dès qu'un compte gérant est fourni) | `1` |
+| `ACCES_MAX_PAGES` / `ACCES_MAX_REQUETES` | Pages explorées et requêtes maximales du contrôle d'accès | `25` / `120` |
 | `ZAP_ACTIF` | `1` pour ajouter l'analyse passive de ZAP | `0` |
 | `ZAP_DUREE_EXPLORATION` | Durée maximale de l'exploration des pages par ZAP, en minutes | `1` |
 | `DUREE_MAX_ZAP` | Durée maximale de ZAP, en secondes | `300` |
@@ -118,6 +133,7 @@ scanner/
 │   ├── verification.py    vérification directe par requêtes HTTP de lecture
 │   ├── chemins.py         contrôle des chemins sensibles
 │   ├── applicatif.py      tests applicatifs (XSS réfléchie, injection SQL par erreur)
+│   ├── acces.py           contrôle d'accès : connexion, exploration, comparaison des rôles
 │   ├── ecoute.py          adresse d'écoute réelle des services locaux (ss)
 │   ├── zap.py             ZAP en mode passif : plan, lancement, lecture du rapport JSON
 │   ├── regles_zap.py      fiches en français des alertes de ZAP

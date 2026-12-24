@@ -69,6 +69,7 @@ https://github.com/user-attachments/assets/57e6e974-ddac-4f7c-be58-3bbab787c6cb
 | **Analyse multi-outils** | Nmap (ports, versions, CVE connues avec le script vulners), Nikto, SSLScan et, en option, OWASP ZAP en mode passif, lancés en parallèle, chacun avec une durée maximale. |
 | **Vérification de chaque constat** | Chaque alerte est rejouée par une requête directe au site, puis classée *Confirmé*, *À vérifier*, *Non confirmé* ou *Faux positif probable*. Seuls les constats confirmés ou à vérifier comptent dans le score. |
 | **Tests applicatifs de base** | XSS réfléchie (marqueur texte inoffensif) et injection SQL révélée par une erreur (une apostrophe, puis une contre-épreuve avec deux), dans les formulaires de recherche et de connexion uniquement. |
+| **Contrôle d'accès (OWASP A01)** | Avec des comptes de test (un gérant, un client), le scanner se connecte, liste les pages réservées au gérant et vérifie si un client, un visiteur, ou un cookie de rôle forcé peut y accéder. Requêtes GET uniquement : les failles d'accès portant sur une écriture se testent à la main. |
 | **Contrôles complémentaires** | 47 chemins sensibles (sauvegardes, fichiers de configuration, listage de dossiers), en-têtes de sécurité, cookies, certificat TLS (auto-signé, expiré, mauvais nom), HSTS, redirection HTTP vers HTTPS. |
 | **Lecture du contexte réel** | Sur la machine hôte, l'adresse d'écoute de chaque port est lue avec `ss` : un service joignable uniquement en local est signalé pour information, sans pénaliser le score. |
 | **Score expliqué** | Barème affiché dans chaque rapport, et un paragraphe « Périmètre » qui dit ce que l'analyse ne teste pas. |
@@ -76,6 +77,10 @@ https://github.com/user-attachments/assets/57e6e974-ddac-4f7c-be58-3bbab787c6cb
 | **Rapports** | Page web et PDF en français : synthèse, constats, preuves, recommandations, références OWASP Top 10:2025 et CWE. Le PDF a un sommaire dépliable et des liens du tableau vers le détail de chaque constat. |
 | **Résumé en langage clair** | Rédigé par un modèle de langage qui tourne en local (Mistral via Ollama) : aucune donnée ne quitte la machine. Sans Ollama, RIPOSTE rédige lui-même le résumé à partir des constats. |
 | **Garde-fous** | Liste blanche de cibles (`localhost`, `127.0.0.1`, `192.168.56.0/24` par défaut) et confirmation d'autorisation obligatoire avant toute analyse. |
+
+### Ce qu'il ne couvre pas
+
+Un scanner automatique a des limites, et chaque rapport les rappelle dans son paragraphe « Périmètre ». RIPOSTE ne détecte pas : une injection SQL « aveugle » (sans message d'erreur), une XSS stockée, une faille d'accès portant sur une **écriture** (changer une donnée par une action POST), ni l'accès à l'**enregistrement précis** d'un autre utilisateur (par exemple la commande n° X d'un autre client). Ces cas se trouvent par des tests manuels — c'est le rôle des démonstrations et des études ci-dessous.
 
 ### Comment se déroule une analyse
 
