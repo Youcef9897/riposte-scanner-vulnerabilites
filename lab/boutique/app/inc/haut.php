@@ -24,6 +24,8 @@
     </div>
     <a href="panier.php">Panier (<?= count($_SESSION['panier']) ?>)</a>
     <?php if ($client): ?>
+      <?php if (est_admin()): ?><a href="gestion.php">Gestion</a><?php endif; ?>
+      <a href="profil.php">Mon profil</a>
       <a href="compte.php"><?= e($client['nom']) ?></a>
       <a href="deconnexion.php">Se déconnecter</a>
     <?php else: ?>

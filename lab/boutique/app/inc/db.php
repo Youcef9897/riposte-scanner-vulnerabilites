@@ -40,6 +40,37 @@ function client_connecte(): ?array
     return $_SESSION['client'] ?? null;
 }
 
+const STATUTS = ['En préparation', 'Expédiée', 'Livrée', 'Annulée'];
+
+// Rôle gardé en session à la connexion (sert à l'affichage du menu).
+function est_admin(): bool
+{
+    return (client_connecte()['role'] ?? '') === 'admin';
+}
+
+// Contrôle d'accès unique pour tout l'espace de gestion.
+// Le rôle est RELU dans la base à partir de l'identifiant de session (le client ne peut pas le modifier),
+// jamais dans un cookie ni dans un champ de formulaire. À appeler en haut de chaque page et avant chaque action.
+function exiger_admin(): void
+{
+    global $db;
+    $client = client_connecte();
+    $role = '';
+    if ($client) {
+        $r = $db->prepare('SELECT role FROM clients WHERE id = ?');
+        $r->execute([(int) $client['id']]);
+        $role = (string) $r->fetchColumn();
+    }
+    if ($role !== 'admin') {
+        http_response_code(403);
+        $titre = 'Accès refusé';
+        require __DIR__ . '/haut.php';
+        echo '<h1>Accès refusé</h1><p>Cet espace est réservé au gérant.</p>';
+        require __DIR__ . '/bas.php';
+        exit;
+    }
+}
+
 function total_panier(): float
 {
     $total = 0.0;

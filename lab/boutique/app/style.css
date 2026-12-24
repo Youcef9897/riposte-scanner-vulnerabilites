@@ -87,3 +87,9 @@ footer { margin-top: 40px; border-top: 1px solid var(--bord); background: rgba(2
 .pied a { display: block; padding: 3px 0; color: var(--doux); text-decoration: none; }
 .pied a:hover { color: var(--texte); }
 .copyright { max-width: 1000px; margin: 0 auto; padding: 12px 24px 24px; font-size: 13px; }
+
+/* Espace Gestion */
+.gestion-menu { display: flex; gap: 8px; margin: 0 0 20px; }
+.gestion-menu a { padding: 8px 14px; border-radius: 8px; background: var(--carte2); color: var(--texte); text-decoration: none; }
+.gestion-menu a:hover { background: rgba(79, 140, 255, .18); }
+form.statut { display: flex; gap: 6px; align-items: center; margin: 0; }

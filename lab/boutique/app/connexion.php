@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = $_POST['email'] ?? '';
         $mdp = $_POST['mot_de_passe'] ?? '';
         // Requête préparée : la saisie est un paramètre, elle ne peut plus modifier la requête (injection SQL impossible).
-        $requete = $db->prepare('SELECT id, nom, email, mot_de_passe FROM clients WHERE email = ?');
+        $requete = $db->prepare('SELECT id, nom, email, role, mot_de_passe FROM clients WHERE email = ?');
         $requete->execute([$email]);
         $client = $requete->fetch();
         // Mot de passe vérifié avec password_verify (hachage bcrypt avec sel).
@@ -34,5 +34,5 @@ require __DIR__ . '/inc/haut.php';
   <label>Mot de passe <input type="password" name="mot_de_passe" autocomplete="current-password"></label>
   <button>Se connecter</button>
 </form>
-<p class="petit">Comptes de test du lab : alice@netstock.lab et bob@netstock.lab (mots de passe dans le README).</p>
+<p class="petit">Comptes de test du lab : alice@netstock.lab, bob@netstock.lab et chloe@netstock.lab (mots de passe dans le README).</p>
 <?php require __DIR__ . '/inc/bas.php';
