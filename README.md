@@ -6,11 +6,11 @@
 
 RIPOSTE est un outil que j'ai développé en Python. Il analyse la sécurité d'un site web autorisé avec plusieurs outils de référence, vérifie lui-même chaque alerte pour écarter les faux positifs, teste les failles d'injection les plus courantes, puis donne un score sur 100 et un rapport en français, avec une correction pour chaque faille. Il compare aussi deux analyses pour prouver qu'une correction a fonctionné.
 
-L'outil a été construit et éprouvé au fil de **huit études**, menées sur quatre cibles de mon laboratoire. Projet pédagogique : tout tourne en local, dans une machine virtuelle Ubuntu, et aucune analyse n'a visé un site réel.
+L'outil a été construit et éprouvé au fil de **neuf études**, menées sur quatre cibles de mon laboratoire. Projet pédagogique : tout tourne en local, dans une machine virtuelle Ubuntu, et aucune analyse n'a visé un site réel.
 
 [Démonstrations en vidéo](#démonstrations-en-vidéo) · [L'outil](#loutil) · [Les études](#les-études) · [Le laboratoire](#le-laboratoire) · [Qualité](#qualité) · [Démarrage rapide](#démarrage-rapide) · [Cadre éthique](#cadre-éthique)
 
-**Rapport de projet complet (PDF, 22 pages)** : [lire sur GitHub](docs/rapport-projet.pdf) ou [télécharger](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/main/docs/rapport-projet.pdf).
+**Rapport de projet complet (PDF, 24 pages)** : [lire sur GitHub](docs/rapport-projet.pdf) ou [télécharger](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/raw/main/docs/rapport-projet.pdf).
 
 ---
 
@@ -18,18 +18,19 @@ L'outil a été construit et éprouvé au fil de **huit études**, menées sur q
 
 | Résultat | Ce que ça mesure |
 |---|---|
-| **8 études** | Menées sur 4 cibles locales : un serveur Apache, NetStock Lab, DVWA, OWASP Juice Shop |
+| **9 études** | Menées sur 4 cibles locales : un serveur Apache, NetStock Lab, DVWA, OWASP Juice Shop |
+| **41 → 97 / 100** | NetStock Lab avec rôles gérant et client : contrôle d'accès, injections et cookie corrigés (étude 9) |
 | **58 → 94 / 100** | NetStock Lab : failles d'injection détectées par l'outil, puis corrigées (étude 7) |
 | **51 → 97 / 100** | Serveur web Apache, avant et après durcissement (étude 1) |
-| **8 / 8** | Failles de la boutique corrigées, chacune prouvée par un test (étude 6) |
-| **102 tests** | Tests automatiques au vert |
-| **15 à 40 s** | Par analyse, contre 5 à 7 min pour la première version |
+| **13 / 13** | Failles de la boutique corrigées : 8 d'origine, chacune prouvée par un test (étude 6), et 5 de contrôle d'accès (étude 9) |
+| **107 tests** | Tests automatiques au vert |
+| **15 à 40 s** | Par analyse sans résumé par IA (jusqu'à 2 min de plus avec), contre 5 à 7 min pour la première version |
 
 ---
 
 ## Démonstrations en vidéo
 
-Trois failles parmi les plus fréquentes, montrées de bout en bout sur la boutique de test NetStock Lab : plusieurs tests sur la version vulnérable, l'analyse de RIPOSTE, la correction dans le code, puis les mêmes tests sur la version corrigée. Dans les vidéos, les réponses à regarder sont encadrées en magenta. Les vidéos se lisent directement dans la page.
+Quatre failles parmi les plus fréquentes, montrées de bout en bout sur la boutique de test NetStock Lab : plusieurs tests sur la version vulnérable, l'analyse de RIPOSTE, la correction dans le code, puis les mêmes tests sur la version corrigée. Dans les vidéos, les réponses à regarder sont encadrées en magenta. Les trois premières vidéos se lisent directement dans la page ; la quatrième s'ouvre en cliquant sur son image.
 
 ### 1. Injection SQL — page de connexion
 
@@ -58,6 +59,17 @@ https://github.com/user-attachments/assets/57e6e974-ddac-4f7c-be58-3bbab787c6cb
 - **Ce que dit RIPOSTE** : il ne détecte pas cette faille, et son rapport l'indique. Un outil automatique ne sait pas à qui appartient chaque commande : elle a été trouvée par un test manuel.
 - **La correction et le résultat** : la requête vérifie aussi que la commande appartient au client connecté ; la commande d'Alice donne maintenant « Commande introuvable ».
 
+### 4. Une cliente ouvre l'espace du gérant
+
+[![Vidéo : une cliente ouvre l'espace du gérant, puis l'accès est refusé](docs/images/video-controle-acces.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/main/docs/videos/controle-acces.mp4)
+
+*Cliquer sur l'image pour lire la vidéo (1 min 48, sans son).*
+
+- **Le problème** : la page de gestion vérifie que l'on est connecté, mais pas que l'on a le bon rôle (contrôle d'accès, A01 du classement OWASP 2025).
+- **Le test** : connectée comme simple cliente, Alice tape `gestion-clients.php` dans la barre d'adresse et obtient la liste de tous les clients, avec leurs e-mails et leurs adresses.
+- **Ce que dit RIPOSTE** : avec deux comptes de test, il trouve trois pages mal protégées et donne 41/100.
+- **La correction et le résultat** : le rôle est relu en base à chaque page de gestion ; Alice obtient « Accès refusé », et le score passe à 97/100.
+
 ---
 
 ## L'outil
@@ -70,7 +82,7 @@ https://github.com/user-attachments/assets/57e6e974-ddac-4f7c-be58-3bbab787c6cb
 | **Vérification de chaque constat** | Chaque alerte est rejouée par une requête directe au site, puis classée *Confirmé*, *À vérifier*, *Non confirmé* ou *Faux positif probable*. Seuls les constats confirmés ou à vérifier comptent dans le score. |
 | **Tests applicatifs de base** | XSS réfléchie (marqueur texte inoffensif) et injection SQL révélée par une erreur (une apostrophe, puis une contre-épreuve avec deux), dans les formulaires de recherche et de connexion uniquement. |
 | **Contrôle d'accès (OWASP A01)** | Avec des comptes de test (un gérant, un client), le scanner se connecte, liste les pages réservées au gérant et vérifie si un client, un visiteur, ou un cookie de rôle forcé peut y accéder. Requêtes GET uniquement : les failles d'accès portant sur une écriture se testent à la main. |
-| **Contrôles complémentaires** | 47 chemins sensibles (sauvegardes, fichiers de configuration, listage de dossiers), en-têtes de sécurité, cookies, certificat TLS (auto-signé, expiré, mauvais nom), HSTS, redirection HTTP vers HTTPS. |
+| **Contrôles complémentaires** | Une cinquantaine de chemins sensibles (sauvegardes, fichiers de configuration, listage de dossiers), en-têtes de sécurité, cookies, certificat TLS (auto-signé, expiré, mauvais nom), HSTS, redirection HTTP vers HTTPS. |
 | **Lecture du contexte réel** | Sur la machine hôte, l'adresse d'écoute de chaque port est lue avec `ss` : un service joignable uniquement en local est signalé pour information, sans pénaliser le score. |
 | **Score expliqué** | Barème affiché dans chaque rapport, et un paragraphe « Périmètre » qui dit ce que l'analyse ne teste pas. |
 | **Comparaison avant / après** | Écart de score et statut de chaque constat : *Corrigé*, *Atténué*, *Plus vérifiable*, *Nouveau*, *Aggravé*, *Inchangé*. |
@@ -116,7 +128,7 @@ flowchart LR
 | Outils d'analyse | Nmap et le script vulners, Nikto, SSLScan, OWASP ZAP 2.17 piloté par son API |
 | Système | Ubuntu 22.04 (VirtualBox), Apache 2.4, `ss`, Docker pour DVWA et Juice Shop |
 | IA locale | Ollama et le modèle Mistral, en option, pour le résumé |
-| Tests | pytest : 102 tests, dont des tests face à un vrai serveur HTTPS et à la boutique lancée dans un serveur PHP jetable |
+| Tests | pytest : 107 tests, dont des tests face à un vrai serveur HTTPS et à la boutique lancée dans un serveur PHP jetable |
 
 <details>
 <summary><strong>Organisation du code</strong></summary>
@@ -153,7 +165,7 @@ Le score part de 100. Les constats non confirmés et les faux positifs probables
 
 ## Les études
 
-Une seule plateforme, éprouvée par huit études. Chacune part d'une question, mesure, corrige la cible ou améliore l'outil, puis prouve le résultat. Cliquer sur une étude pour la déplier.
+Une seule plateforme, éprouvée par neuf études. Chacune part d'une question, mesure, corrige la cible ou améliore l'outil, puis prouve le résultat. Cliquer sur une étude pour la déplier.
 
 | # | Question | Cible | Résultat |
 |---|---|---|---|
@@ -323,6 +335,27 @@ Chaque cas est couvert par un test automatique.
 
 </details>
 
+<details>
+<summary><strong>Étude 9 — Contrôle d'accès entre un client et le gérant : 41 → 97</strong></summary>
+
+**Question.** L'outil peut-il trouver seul les pages de gestion qu'un simple client peut ouvrir ?
+
+**Méthode.** Avec deux comptes de test, RIPOSTE explore les pages du gérant, puis les redemande en visiteur, en client, et en client avec un cookie de rôle forcé. Requêtes de lecture (GET) uniquement.
+
+| Page | Ce qui manque | Trouvée par |
+|---|---|---|
+| `gestion-clients.php` | La page vérifie la connexion, pas le rôle | RIPOSTE |
+| `gestion.php` | Le rôle est lu dans un cookie, que le client peut modifier | RIPOSTE |
+| `export-clients.php` | Aucun contrôle : la page est seulement cachée | RIPOSTE |
+| `gestion-commandes.php` | L'action est exécutée avant la vérification | Test manuel |
+| `profil.php` | Le numéro du client vient du formulaire | Test manuel |
+
+**Résultat.** **41 → 97 / 100** : 4 constats corrigés (contrôle d'accès +20, injection SQL +20, cookie de session +8, XSS +8), aucun nouveau, 1 toujours présent (pas de redirection vers HTTPS).
+
+**Limite assumée.** Les actions qui modifient des données ne sont pas testées par l'outil : ces deux failles ont été trouvées à la main.
+
+</details>
+
 ---
 
 ## Le laboratoire
@@ -332,12 +365,12 @@ Tout le projet tourne dans une machine virtuelle Ubuntu 22.04 sous VirtualBox. C
 | Cible | Rôle |
 |---|---|
 | Serveur Apache de la VM | Site vitrine, cible de l'étude 1 |
-| **NetStock Lab** (`127.0.0.1:8082`) | Boutique de matériel réseau fictif que j'ai écrite en PHP avec MariaDB, volontairement vulnérable, avec deux comptes de test (Alice et Bob) |
+| **NetStock Lab** (`127.0.0.1:8082`) | Boutique de matériel réseau fictif que j'ai écrite en PHP avec MariaDB, volontairement vulnérable, avec trois comptes clients et un compte gérant fictifs |
 | DVWA (`127.0.0.1:8081`) | Cible de référence, dans Docker |
 | OWASP Juice Shop (`127.0.0.1:3000`) | Cible de référence, dans Docker |
 
 <details>
-<summary><strong>Les 8 failles de NetStock Lab</strong></summary>
+<summary><strong>Les 8 failles d'origine de NetStock Lab</strong></summary>
 
 | Faille | Ce qu'elle permet | Gravité réelle |
 |---|---|---|
@@ -358,7 +391,7 @@ Installation dans la VM : `sudo sh lab/boutique/installer-dans-la-vm.sh` (voir `
 
 ## Qualité
 
-**102 tests automatiques** (pytest), tous au vert.
+**107 tests automatiques** (pytest), tous au vert.
 
 <details>
 <summary><strong>Ce que vérifient les tests</strong></summary>
@@ -368,6 +401,7 @@ Installation dans la VM : `sudo sh lab/boutique/installer-dans-la-vm.sh` (voir `
 | `test_analyse_et_constats.py` | Lecture des sorties réelles de Nmap, Nikto et SSLScan, rédaction des constats |
 | `test_controles_v3.py` | Chemins sensibles, écoute locale, ETag, CVE |
 | `test_applicatif.py` | Tests applicatifs face à la boutique vulnérable et corrigée |
+| `test_acces.py` | Contrôle d'accès : aucune fuite sur la version corrigée, détection d'une page non protégée, avertissement si un compte de test est refusé |
 | `test_zap.py` | Pilotage de ZAP et traduction de ses alertes |
 | `test_https.py` | Contrôles TLS face à un vrai serveur HTTPS local |
 | `test_comparaison.py` | Statuts de la comparaison et écart de score |
@@ -401,7 +435,7 @@ python3 -m pytest
 
 ```
 .
-├── scanner/          Plateforme RIPOSTE : code, modèles de rapport, 102 tests
+├── scanner/          Plateforme RIPOSTE : code, modèles de rapport, 107 tests
 ├── lab/boutique/     NetStock Lab, version corrigée (version vulnérable : branche boutique-vulnerable)
 ├── docs/             Rapport de projet (PDF) et captures
 └── archive-v1/       Première version du projet, conservée pour l'historique
@@ -416,6 +450,7 @@ python3 -m pytest
 | **V1** | Projet d'école pédagogique de 2e année, réalisé en équipe de 5 : plateforme basée sur une IA, 5 à 7 min par analyse et difficile à vérifier (`archive-v1/`) |
 | **V2** | Seul : réécriture complète avec de vrais outils d'audit (Nmap, Nikto, SSLScan) et vérification directe des constats |
 | **V3** | Seul, projet personnel : contrôles complémentaires, ZAP, HTTPS, comparaison avant / après, laboratoire complet, tests applicatifs, huit études, 102 tests |
+| **V4** | Seul : rôles gérant et client dans la boutique, cinq failles de contrôle d'accès, détection automatique des pages de gestion mal protégées, 107 tests |
 
 ## Feuille de route
 
@@ -438,7 +473,7 @@ Toutes les analyses et attaques présentées visent des cibles locales qui m'app
 
 **Youcef Fettal** — élève en école d'ingénieur à l'ESIEA.
 
-J'ai utilisé un assistant IA pour une partie de la documentation et de la relecture de certaines corrections ; la conception, les choix techniques et les tests sont de mon fait.
+J'ai utilisé un assistant IA pour une partie du code, des tests et de la documentation ; j'ai choisi les fonctions, installé, testé et vérifié le résultat.
 
 ## Droits
 
