@@ -30,7 +30,7 @@ L'outil a été construit et éprouvé au fil de **neuf études**, menées sur q
 
 ## Démonstrations en vidéo
 
-Quatre failles parmi les plus fréquentes, montrées de bout en bout sur la boutique de test NetStock Lab : plusieurs tests sur la version vulnérable, l'analyse de RIPOSTE, la correction dans le code, puis les mêmes tests sur la version corrigée. Dans les vidéos, les réponses à regarder sont encadrées en magenta. Les trois premières vidéos se lisent directement dans la page ; la quatrième s'ouvre en cliquant sur son image.
+Quatre failles parmi les plus fréquentes, montrées de bout en bout sur la boutique de test NetStock Lab : plusieurs tests sur la version vulnérable, l'analyse de RIPOSTE, la correction dans le code, puis les mêmes tests sur la version corrigée. Dans les vidéos, les réponses à regarder sont encadrées en magenta. Les vidéos se lisent directement dans la page.
 
 ### 1. Injection SQL — page de connexion
 
@@ -61,9 +61,7 @@ https://github.com/user-attachments/assets/57e6e974-ddac-4f7c-be58-3bbab787c6cb
 
 ### 4. Une cliente ouvre l'espace du gérant
 
-[![Vidéo : une cliente ouvre l'espace du gérant, puis l'accès est refusé](docs/images/video-controle-acces.jpg)](https://github.com/Youcef9897/riposte-scanner-vulnerabilites/blob/main/docs/videos/controle-acces.mp4)
-
-*Cliquer sur l'image pour lire la vidéo (1 min 48, sans son).*
+https://github.com/user-attachments/assets/d501838f-d161-4ec6-b40a-940f50ad9d19
 
 - **Le problème** : la page de gestion vérifie que l'on est connecté, mais pas que l'on a le bon rôle (contrôle d'accès, A01 du classement OWASP 2025).
 - **Le test** : connectée comme simple cliente, Alice tape `gestion-clients.php` dans la barre d'adresse et obtient la liste de tous les clients, avec leurs e-mails et leurs adresses.
