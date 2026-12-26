@@ -446,9 +446,9 @@ python3 -m pytest
 | Version | Étape |
 |---|---|
 | **V1** | Projet d'école pédagogique de 2e année, réalisé en équipe de 5 : plateforme basée sur une IA, 5 à 7 min par analyse et difficile à vérifier (`archive-v1/`) |
-| **V2** | Seul : réécriture complète avec de vrais outils d'audit (Nmap, Nikto, SSLScan) et vérification directe des constats |
-| **V3** | Seul, projet personnel : contrôles complémentaires, ZAP, HTTPS, comparaison avant / après, laboratoire complet, tests applicatifs, huit études, 102 tests |
-| **V4** | Seul : rôles gérant et client dans la boutique, cinq failles de contrôle d'accès, détection automatique des pages de gestion mal protégées, 107 tests |
+| **V2** | Projet personnel : réécriture complète avec de vrais outils d'audit (Nmap, Nikto, SSLScan) et vérification directe des constats |
+| **V3** | Projet personnel : contrôles complémentaires, ZAP, HTTPS, comparaison avant / après, laboratoire complet, tests applicatifs, huit études, 102 tests |
+| **V4** | Projet personnel : rôles gérant et client dans la boutique, cinq failles de contrôle d'accès, détection automatique des pages de gestion mal protégées, 107 tests |
 
 ## Feuille de route
 
